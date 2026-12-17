@@ -1,5 +1,5 @@
 // 確認メモ（フロート付箋）。会計プロトタイプの MemoLayer.tsx をもとにした。
-// 栄養計算では、［＋ メモを置く］［確認メモ］を画面上部中央の確認用の帯（ProtoBand）の中に出す（設計書 4-4）。
+// ［＋ メモを置く］［確認メモ］は、会計と同じく右下の確認用のバー（ProtoBand）のすぐ上に出す。
 // 画面上の任意の場所にピンを置き、クライアントへの確認事項を残す。クライアント側は回答を書き込める。
 // 解決してプロトタイプに反映したら「解決済み」にすると非表示になる（「解決済みも表示」で履歴を確認可）。
 // 位置は「ページ幅に対する%（横）」「ページ上端からのpx（縦）」で保存。モーダルやパネルの中に置いたときは、その要素からの相対位置も持つ。
@@ -9,7 +9,6 @@
 import { fireMemoAction } from './memoAction';
 import { useProtoDockHidden } from '../store/protoDock';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { askConfirm } from '../components/ConfirmDialog';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { useMemos, type Memo } from './useMemos';
@@ -32,8 +31,6 @@ const AuthorChip = ({ author }: { author: string }) => (
 const AUTHORS = ['GROW UP', 'チャイルド社'];
 /** 画面をまたいで番号を選んだときの復元指示（sessionStorage） */
 const RESTORE_KEY = 'memo-restore';
-/** 帯の中の差し込み先（ProtoBand が用意する） */
-export const BAND_SLOT_ID = 'proto-band-memo';
 
 interface Props {
   /** 現在の画面キー（例 'form:単一入力'） */
@@ -42,7 +39,7 @@ interface Props {
   screenLabel: (key: string) => string;
   /** メモ一覧から別画面のメモを選んだときの遷移 */
   onNavigate: (key: string) => void;
-  /** 確認用の帯と一式にする。帯を隠したときは、ピン・パネル・ツールバーを出さない */
+  /** 確認用のバーと一式にして右下にまとめる。まとめて非表示にしたときは、ピン・パネル・ツールバーを出さない */
   docked?: boolean;
 }
 
@@ -113,9 +110,6 @@ export function MemoLayer({ screenKey, screenLabel, onNavigate, docked = false }
   /** 一覧から選んだメモ。状態を再現しきれなくても、この画面では必ずピンとメモを出す */
   const [forceId, setForceId] = useState<string | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  /** 帯の中の差し込み先 */
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => { setSlot(document.getElementById(BAND_SLOT_ID)); });
 
   useEffect(() => {
     try {
@@ -464,7 +458,7 @@ export function MemoLayer({ screenKey, screenLabel, onNavigate, docked = false }
       {/* 配置モードのオーバーレイ */}
       {placing && (
         <div ref={overlayRef} data-memo-layer onClick={onPlaceClick} style={{ position: 'fixed', inset: 0, zIndex: 290, cursor: 'crosshair', background: 'rgba(217,119,6,.06)' }}>
-          <div style={{ position: 'fixed', top: 60, left: '50%', transform: 'translateX(-50%)', background: '#22303c', color: '#fff', padding: '8px 16px', borderRadius: 10, fontSize: 14, fontWeight: 600, boxShadow: '0 6px 20px rgba(0,0,0,.25)' }}>
+          <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', background: '#22303c', color: '#fff', padding: '8px 16px', borderRadius: 10, fontSize: 14, fontWeight: 600, boxShadow: '0 6px 20px rgba(0,0,0,.25)' }}>
             メモを貼りたい場所をクリック（Esc で中止）
           </div>
         </div>
@@ -472,7 +466,7 @@ export function MemoLayer({ screenKey, screenLabel, onNavigate, docked = false }
 
       {/* 一覧パネル */}
       {panelOpen && (
-        <div data-memo-layer data-memo-panel-list style={{ position: 'fixed', left: '50%', top: 52, transform: 'translateX(-50%)', width: 380, maxHeight: 'calc(100vh - 80px)', zIndex: 300, ...cardStyle, padding: 0, display: 'flex', flexDirection: 'column' }}>
+        <div data-memo-layer data-memo-panel-list style={{ position: 'fixed', right: 18, bottom: 'calc(var(--proto-bar-top, 18px) + var(--bottom-panel-space, 0px) + 52px)', width: 350, maxHeight: '62vh', zIndex: 300, ...cardStyle, padding: 0, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: '1px solid #eef2f5' }}>
             <span style={{ fontWeight: 700, fontSize: 14 }}>確認メモ</span>
             <span style={{ fontSize: 12, color: '#8290a0' }}>未解決 {openCount} 件</span>
@@ -511,26 +505,21 @@ export function MemoLayer({ screenKey, screenLabel, onNavigate, docked = false }
 
       {/* エラー */}
       {error && (
-        <div data-memo-layer style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 52, zIndex: 301, background: '#fdeee9', border: '1px solid #e6cfc7', color: '#c0392b', padding: '8px 12px', borderRadius: 8, fontSize: 14, maxWidth: 350 }}>
+        <div data-memo-layer style={{ position: 'fixed', right: 18, bottom: panelOpen ? 'calc(62vh + var(--proto-bar-top, 18px) + var(--bottom-panel-space, 0px) + 62px)' : 'calc(var(--proto-bar-top, 18px) + var(--bottom-panel-space, 0px) + 52px)', zIndex: 301, background: '#fdeee9', border: '1px solid #e6cfc7', color: '#c0392b', padding: '8px 12px', borderRadius: 8, fontSize: 14, maxWidth: 350 }}>
           {error}
         </div>
       )}
 
-      {/* ツールバー：確認用の帯の中に出す（帯がないときは上部中央に固定） */}
-      {(() => {
-        const bar = (
-          <div data-memo-layer data-memo-toolbar style={slot ? { display: 'flex', gap: 4 } : { position: 'fixed', left: '50%', top: 8, transform: 'translateX(-50%)', zIndex: 300, display: 'flex', gap: 4 }}>
-            <button type="button" data-memo-place onClick={placing ? () => setPlacing(false) : startPlacing} title={placing ? '配置を中止' : 'メモを置く'} style={{ ...toolBtn, background: placing ? '#22303c' : '#fff', color: placing ? '#fff' : AMBER, border: `1px solid ${placing ? '#22303c' : '#f3d9b0'}` }}>
-              <span aria-hidden>{placing ? '×' : '＋'}</span><span className="band-label">{placing ? '配置を中止' : 'メモを置く'}</span>
-            </button>
-            <button type="button" data-memo-list-toggle onClick={() => setPanelOpen((o) => !o)} title="確認メモ" style={{ ...toolBtn, background: panelOpen ? AMBER : '#fff', color: panelOpen ? '#fff' : '#22303c', border: `1px solid ${panelOpen ? AMBER : '#dde4ea'}` }}>
-              <span className="band-label">確認メモ</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: panelOpen ? '#fff' : AMBER, color: panelOpen ? AMBER : '#fff', fontSize: 12, fontWeight: 700 }}>{openCount}</span>
-            </button>
-          </div>
-        );
-        return slot ? createPortal(bar, slot) : bar;
-      })()}
+      {/* ツールバー（右下固定。確認用のバーのすぐ上に置く） */}
+      <div data-memo-layer data-memo-toolbar style={{ position: 'fixed', right: 18, bottom: 'calc(var(--proto-bar-top, 18px) + var(--bottom-panel-space, 0px))', zIndex: 300, display: 'flex', gap: 8 }}>
+        <button type="button" data-memo-place onClick={placing ? () => setPlacing(false) : startPlacing} style={{ ...toolBtn, background: placing ? '#22303c' : '#fff', color: placing ? '#fff' : AMBER, border: `1px solid ${placing ? '#22303c' : '#f3d9b0'}` }}>
+          {placing ? '配置を中止' : '＋ メモを置く'}
+        </button>
+        <button type="button" data-memo-list-toggle onClick={() => setPanelOpen((o) => !o)} style={{ ...toolBtn, background: panelOpen ? AMBER : '#fff', color: panelOpen ? '#fff' : '#22303c', border: `1px solid ${panelOpen ? AMBER : '#dde4ea'}` }}>
+          確認メモ
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: panelOpen ? '#fff' : AMBER, color: panelOpen ? AMBER : '#fff', fontSize: 12, fontWeight: 700 }}>{openCount}</span>
+        </button>
+      </div>
     </>
   );
 }
@@ -560,15 +549,15 @@ const textareaStyle: CSSProperties = {
 const toolBtn: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 6,
-  height: 30,
-  padding: '0 10px',
-  borderRadius: 8,
-  fontSize: 13,
+  gap: 8,
+  height: 40,
+  padding: '0 16px',
+  borderRadius: 11,
+  fontSize: 14,
   fontWeight: 700,
   fontFamily: 'inherit',
   cursor: 'pointer',
-  whiteSpace: 'nowrap',
+  boxShadow: '0 6px 22px rgba(30,50,70,.16)',
 };
 const noBadge = (resolved: boolean, author: string): CSSProperties => ({
   display: 'inline-flex',

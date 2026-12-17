@@ -58,7 +58,7 @@ export const C = {
   /** 日曜・祝日 */
   holiday: '#b8343f', saturday: '#1f6fb2',
 
-  /** 確認用の帯・確認メモ（製品の部品と見分ける） */
+  /** 確認用のバー・確認メモ（製品の部品と見分ける） */
   proto: '#d97706', protoSoft: '#fff7e6', protoBand: '#fffbe8', protoBandLine: '#d9b44a', protoInk: '#6b5310',
   /** システムからの確認メモ */
   sys: '#2563c9', sysSoft: '#e8f0fb',

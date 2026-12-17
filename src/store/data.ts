@@ -114,7 +114,7 @@ export const saveSets = (sets: DishSet[]) => put('sets', sets);
 export const saveTargets = (targets: Record<string, TargetSet>) => put('targets', targets);
 export const saveSettings = (patch: Partial<CalcSettings>) => put('settings', { ...state.settings, ...patch });
 
-/** サンプルに戻す（確認用の帯の「サンプルデータを最初に戻す」からも呼ばれる） */
+/** サンプルに戻す（確認用のバーの「サンプルデータを最初に戻す」からも呼ばれる） */
 export function resetData() {
   for (const k of KEYS) lsRemove(V + k);
   state = load();

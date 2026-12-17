@@ -401,12 +401,6 @@ input::placeholder, textarea::placeholder { color: #c5cdd4; opacity: 1; }
 .toolbar-actions [data-screen-print] > button { box-sizing: border-box; height: 34px; padding-top: 0; padding-bottom: 0; }
 
 /* ===== 栄養計算で足したもの ===== */
-/* 確認用の帯：画面上部の中央に固定（設計書 4-4）。隠したときは上端中央にマウスを載せると［確認用の表示］が出る */
-.proto-dock-zone { position: fixed; left: 50%; right: auto; top: 0; bottom: auto; transform: translateX(-50%); width: 360px; height: 46px; z-index: 300; }
-.proto-dock-reveal { left: 50%; right: auto; top: 8px; bottom: auto; transform: translate(-50%, -6px); }
-.proto-dock-zone:hover .proto-dock-reveal, .proto-dock-reveal:focus-visible { transform: translate(-50%, 0); }
-/* 幅1280px未満では、帯をアイコンだけにする */
-@media (max-width: 1279px) { [data-proto-band] .band-label { display: none; } }
 /* 機能から探すのリンク */
 .fn-link:hover { background: var(--accent-soft) !important; color: var(--accent-dark) !important; }
 /* 表の数値 */

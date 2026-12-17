@@ -10,7 +10,7 @@ export const START_SCREENS: StartScreen[] = ['ホーム', '日報', 'カレン�
 
 export interface Session {
   favorites: string[];
-  /** 確認用の帯の権限の切替。見るだけのときは入力と保存ができない */
+  /** 確認用のバーの権限の切替。見るだけのときは入力と保存ができない */
   role: '入力できる' | '見るだけ';
   startScreen: StartScreen;
   access: Access;
@@ -58,5 +58,5 @@ export function resetSession() { state = DEFAULT; lsRemove(KEY); emit(); }
 export function useSession(): Session {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state, () => state);
 }
-/** 見るだけ（確認用の帯の切替） */
+/** 見るだけ（確認用のバーの切替） */
 export const isViewOnly = (s: Session) => s.role !== '入力できる';

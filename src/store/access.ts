@@ -36,7 +36,7 @@ export function canOpen(page: string, a: Access): boolean {
   const k = accessKeyOf(page);
   return k === null || a[k] !== 'none';
 }
-/** その画面で入力できるか（アカウントの設定。確認用の帯の「見るだけ」は session.role で別に見る） */
+/** その画面で入力できるか（アカウントの設定。確認用のバーの「見るだけ」は session.role で別に見る） */
 export function canEditPage(page: string, a: Access): boolean {
   const k = accessKeyOf(page);
   if (k === null) return a.main === 'edit';
