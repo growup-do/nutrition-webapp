@@ -1,0 +1,436 @@
+/* =========================================================
+   栄養計算システム — グローバルスタイル（会計プロトタイプの styles.css をもとにした）
+   （インライン擬似クラス表現できない hover / focus / keyframes /
+     スクロールバー等をここで定義。数値は README / プロトタイプ準拠）
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #e8ecf0;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: #22303c;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--accent-dark);
+}
+
+/* 新規追加行のハイライト */
+@keyframes rowin {
+  from {
+    background: #fff2c9;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+/* スクロールバー */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c7d0d9;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #aab5c0;
+  background-clip: padding-box;
+}
+
+/* ---------------------------------------------------------
+   フィールド / ボタンの hover・focus 状態
+   アクセント色は各オプションのラッパで --accent / --accent-rgb を切替
+   --------------------------------------------------------- */
+
+/* フィールドボタン */
+.field-btn {
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.field-btn:hover {
+  border-color: var(--field-accent, var(--accent));
+  box-shadow: 0 0 0 3px rgba(var(--field-accent-rgb, 176, 89, 42), 0.1);
+}
+
+/* テキスト入力（摘要・金額・月日） */
+.field-input {
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.field-input:focus {
+  border-color: var(--field-accent, var(--accent));
+}
+.field-input.ring:focus {
+  box-shadow: 0 0 0 3px rgba(var(--field-accent-rgb, 176, 89, 42), 0.1);
+}
+
+/* 摘要の▼ボタン */
+.tekiyo-toggle {
+  transition: border-color 0.12s, color 0.12s;
+}
+.tekiyo-toggle:hover {
+  border-color: var(--field-accent, var(--accent));
+  color: var(--field-accent, var(--accent));
+}
+
+/* 送信ボタン */
+.submit-btn {
+  transition: filter 0.12s;
+}
+.submit-btn:hover {
+  filter: brightness(0.92);
+}
+
+/* チップ */
+.chip {
+  transition: all 0.12s;
+}
+
+/* 補助ドロップダウン */
+.assist-search {
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.assist-search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(176, 89, 42, 0.1);
+}
+.assist-item {
+  transition: background 0.1s, color 0.1s;
+}
+.assist-item:hover {
+  background: var(--accent-soft);
+  color: #186641;
+}
+
+/* メニュー（横=フォーム型ナビ / 縦=サイドバー） */
+.menu-item-h {
+  transition: color 0.12s;
+}
+.menu-item-h:hover {
+  color: var(--accent);
+}
+.menu-item-v {
+  transition: background 0.12s;
+}
+.menu-item-v:hover {
+  background: #f4f6f8;
+}
+
+/* スプレッドシート型の検索フィールド（青アクセント固定） */
+.search-input,
+.search-select {
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.search-input:focus {
+  border-color: #2c5f9e;
+  box-shadow: 0 0 0 3px rgba(44, 95, 158, 0.1);
+}
+.search-input.no-ring:focus {
+  box-shadow: none;
+}
+.search-select:focus {
+  border-color: #2c5f9e;
+}
+
+/* ホームの「機能から探す」入力欄（丸い枠全体にフォーカスの輪を出す） */
+.finder-bar {
+  transition: box-shadow 0.12s;
+}
+.finder-bar:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--finder-accent, var(--accent)) 22%, transparent);
+}
+
+/* 汎用ボタン hover（クリア・折りたたみトグル等） */
+.btn-outline {
+  transition: border-color 0.12s, color 0.12s;
+}
+.btn-outline:hover {
+  border-color: #aab5c0;
+}
+.collapse-toggle {
+  transition: right 0.28s ease, color 0.12s, border-color 0.12s;
+}
+.collapse-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 大メニュー配下の項目：マウスを載せた項目がはっきり分かるようにする（確認メモ #145）。
+   項目の背景はインラインで指定しているので、!important で上書きする。使えない項目は変えない */
+.menu-sub {
+  transition: background 0.1s, box-shadow 0.1s;
+}
+.menu-sub:not([aria-disabled="true"]):hover,
+.menu-sub:not([aria-disabled="true"]):focus-visible {
+  background: #dce8f2 !important;
+  color: #16212b !important;
+  box-shadow: inset 3px 0 0 #64788c;
+}
+
+/* 無効（グレーアウト）な操作の理由：data-tip にマウスを載せると小さな説明を出す */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute; right: 0; top: calc(100% + 6px);
+  z-index: 400; width: max-content; max-width: 300px; padding: 8px 11px; border-radius: 7px;
+  background: #000; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.6; text-align: left; white-space: normal; letter-spacing: .01em;
+  box-shadow: 0 6px 18px rgba(10,20,30,.25); pointer-events: none;
+}
+[data-tip]:hover::before {
+  content: ''; position: absolute; right: 12px; top: calc(100% - 4px);
+  border: 5px solid transparent; border-bottom-color: #000; z-index: 400; pointer-events: none;
+}
+
+/* 右から出る設定パネル（法人・区分の区分設定） */
+@keyframes drawer-in {
+  from { transform: translateX(48px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* 濃い区分色の行は文字を白にする（確認メモ #73）。ボタン・入力欄と、自分の背景色を持つタグ（data-keep-color）はそのまま */
+tr[data-dark-row] > td,
+tr[data-dark-row] > td *:not(button):not(button *):not(input):not(select):not([data-keep-color]):not([data-keep-color] *) { color: #ffffff !important; }
+
+/* 帳票の印刷：選んでいないタブにマウスを載せたときだけ少し明るくする */
+
+/* ===========================================================
+   一覧の行：ホバーの色（確認メモ #271）と、ホバー時だけ出す操作（確認メモ #267）
+   =========================================================== */
+tr.row-hover { cursor: pointer; }
+tr.row-hover:hover > td,
+tr.row-hover:focus-within > td {
+  background-image: linear-gradient(rgba(44, 95, 158, 0.08), rgba(44, 95, 158, 0.08));
+}
+tr.row-hover:hover > td:first-child { box-shadow: inset 3px 0 0 rgba(44, 95, 158, 0.55); }
+.ra-row .ra-hover { visibility: hidden; }
+.ra-row:hover .ra-hover,
+.ra-row:focus-within .ra-hover,
+.ra-row[data-dragging] .ra-hover { visibility: visible; }
+.ra-row[data-dragging] > td { opacity: 0.45; }
+.ra-row[data-drop='before'] > td { box-shadow: inset 0 3px 0 #2c5f9e; }
+.ra-row[data-drop='after'] > td { box-shadow: inset 0 -3px 0 #2c5f9e; }
+
+/* 入力中の画面の枠を光らせる（残高照合の通帳残高の設定、決算書 共通印刷設定の未決定の変更など） */
+@keyframes edit-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(176, 89, 42, 0.20), 0 0 18px rgba(176, 89, 42, 0.28); }
+  50% { box-shadow: 0 0 0 3px rgba(176, 89, 42, 0.34), 0 0 30px rgba(176, 89, 42, 0.45); }
+}
+.edit-glow {
+  border-color: var(--accent) !important;
+  animation: edit-glow-pulse 2.4s ease-in-out infinite;
+}
+/* 動きを減らす設定では点滅させず、光った状態のままにする */
+@media (prefers-reduced-motion: reduce) {
+  .edit-glow { animation-duration: 0.01s; animation-iteration-count: 1; animation-fill-mode: forwards; }
+}
+
+/* アイコンだけのボタン */
+.icon-btn:hover:not(:disabled) { background: #f3f6f9 !important; }
+.icon-btn[data-solid]:hover:not(:disabled) { filter: brightness(1.08); background: inherit; }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* アイコンボタン：マウスを載せる（キーボードで選ぶ）と枠の幅が広がり、アイコンの横にメニュー名を出す。
+   名前の分だけボタンが広がるので、並んでいるほかのボタンは動いて場所を空ける（重ならない）。
+   右寄せのボタン列では名前をアイコンの左に出し（data-expand="left"）、マウスを載せたボタン自体は動かない。
+   幅は名前の実際の幅（--ib-w。ui.tsx で測る）まで動かす。開くときは幅が先に動き、文字は少し遅れてふわっと出る */
+.icon-btn-below {
+  position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%);
+  z-index: 400; padding: 5px 10px; border-radius: 6px; background: #22303c; color: #fff;
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .15s ease;
+}
+.icon-btn-tip {
+  position: fixed; transform: translate(-50%, calc(-100% - 6px));
+  z-index: 5000; padding: 5px 10px; border-radius: 6px; background: #22303c; color: #fff;
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; pointer-events: none;
+  animation: icon-btn-tip-in .15s ease .12s both;
+}
+@keyframes icon-btn-tip-in { from { opacity: 0; } to { opacity: 1; } }
+.icon-btn:hover .icon-btn-below, .icon-btn:focus-visible .icon-btn-below { opacity: 1; transition-delay: .12s; }
+.icon-btn-label {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    margin 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.06s,
+    opacity 0.2s ease;
+}
+.icon-btn[data-expand="left"] .icon-btn-label { order: -1; }
+.icon-btn-label > span {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.06s;
+}
+.icon-btn:hover .icon-btn-label,
+.icon-btn:focus-visible .icon-btn-label {
+  opacity: 1;
+  transition:
+    margin 0.5s cubic-bezier(0.33, 0, 0.15, 1),
+    opacity 0.36s ease 0.14s;
+}
+.icon-btn[data-expand="right"]:hover .icon-btn-label,
+.icon-btn[data-expand="right"]:focus-visible .icon-btn-label { margin-left: 6px; }
+.icon-btn[data-expand="left"]:hover .icon-btn-label,
+.icon-btn[data-expand="left"]:focus-visible .icon-btn-label { margin-right: 6px; }
+.icon-btn:hover .icon-btn-label > span,
+.icon-btn:focus-visible .icon-btn-label > span {
+  width: var(--ib-w, auto);
+  transition: width 0.5s cubic-bezier(0.33, 0, 0.15, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn-label,
+  .icon-btn-label > span,
+  .icon-btn:hover .icon-btn-label,
+  .icon-btn:hover .icon-btn-label > span,
+  .icon-btn:focus-visible .icon-btn-label,
+  .icon-btn:focus-visible .icon-btn-label > span { transition: none; }
+}
+
+
+
+
+/* 減価償却：Enter で移った先の欄が分かるように、選択中の欄をはっきり示す（確認メモ #278）。
+   プルダウンもテキストの欄と同じ表示にする。和暦の年月日の欄（元号・年・月・日）も同じ */
+[data-asset-form] input:not([type=checkbox]):not([type=radio]):focus,
+[data-asset-form] select:focus,
+[data-wareki] input:focus,
+[data-wareki] select:focus {
+  border-color: var(--field-accent, var(--accent)) !important;
+  box-shadow: 0 0 0 3px rgba(var(--field-accent-rgb, 176, 89, 42), 0.28) !important;
+  background-color: #ffe680 !important;
+  outline: none;
+}
+[data-asset-form] input[type=checkbox]:focus-visible,
+[data-asset-form] input[type=radio]:focus-visible {
+  outline: 2px solid var(--field-accent, var(--accent));
+  outline-offset: 2px;
+}
+.capex-kind { transition: border-color 0.12s, box-shadow 0.12s; }
+.capex-kind:hover, .capex-kind:focus-visible { border-color: #b7791f !important; box-shadow: 0 0 0 3px rgba(183, 121, 31, 0.18); outline: none; }
+
+/* 画面上部のボタン列：印刷（印刷ボタン・印刷メニュー・まとめて印刷）はどの画面でも右端に置く */
+.toolbar-actions > [data-screen-print],
+.toolbar-actions > [data-print-batch],
+.toolbar-actions > :has(> [data-print-out-btn]),
+.toolbar-actions > :has([data-icon-btn="印刷"]) {
+  order: 99;
+}
+
+
+
+/* 行の操作（枠のないアイコン＋文字のボタン） */
+.month-row-act:hover { background: var(--accent-soft) !important; color: var(--accent-dark) !important; }
+.month-row-act[data-danger]:hover { background: #fbecea !important; color: #a93226 !important; }
+.month-row-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 月タブの横の補足 */
+[data-cash-month] [data-from-start] { display: none !important; }
+
+/* タブ：マウスを載せたタブは文字をアクセント色にする（下線は TabStrip がそのタブへ動かす） */
+.tab-btn { transition: color 0.2s; }
+.tab-btn[aria-selected="false"]:hover { color: var(--accent) !important; }
+@media (prefers-reduced-motion: reduce) { .tab-ink { transition: none !important; } }
+.tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* マニュアルのボタン（見出しの右の小さなアイコン＋文字。確認メモ #297） */
+.manual-link { transition: background .15s, color .15s; }
+.manual-link:hover { background: var(--accent-soft) !important; color: var(--accent-dark) !important; }
+.manual-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 一覧の並べ替えができる見出し（確認メモ #296） */
+.sort-th { cursor: pointer; user-select: none; }
+.sort-th:hover { background: #e9f1ec !important; color: var(--accent) !important; }
+
+/* 固定資産台帳の一覧（確認メモ #305）。列が多いので左右の余白を詰め、詳細を出しても横スクロールしないようにする */
+.dense-table th, .dense-table td { padding-left: 8px !important; padding-right: 8px !important; }
+
+/* 固定資産の登録・変更の上の枠（確認メモ #429）
+   幅に余裕があるときは、取得年月日（5〜6列目）と償却開始年月日（3〜4列目）の列を、和暦の年月日が1行に収まる幅にする。
+   狭いときは等分のまま（年月日は折り返す） */
+.asset-top-box { container-type: inline-size; }
+.asset-top-grid { display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@container (min-width: 600px) { .asset-top-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(120px, 1fr)); } }
+@container (min-width: 700px) { .asset-top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) repeat(4, minmax(120px, 1fr)); } }
+
+/* 一覧表（確認メモ #476）：ウィンドウのスクロールで一覧を送り、見出しはアプリの帯のすぐ下に固定する */
+[data-list-scroll] thead { position: sticky !important; top: var(--app-top-h, 52px) !important; z-index: 5 !important; }
+[data-list-scroll][data-list-wide] thead { top: 0 !important; }
+/* 一覧表の縦の薄い罫線（確認メモ #482）。罫線を重ねて描く表なので、もともと区切りの線がある列はその線のまま */
+[data-list-scroll] table > * > tr > :is(th, td) + :is(th, td) { border-left: 1px solid #e6ebf0; }
+
+/* プロトタイプ確認用の表示を隠しているとき：右下にマウスを載せたときだけ、表示に戻すボタンを出す */
+.proto-dock-zone { position: fixed; right: 0; bottom: var(--bottom-panel-space, 0px); width: 240px; height: 84px; z-index: 200; }
+.proto-dock-reveal {
+  position: absolute; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border: 1px solid #dde4ea; border-radius: 10px; background: #fff; color: #3d4a56;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 22px rgba(30,50,70,.16);
+  opacity: 0; transform: translateY(6px); transition: opacity .15s, transform .15s; pointer-events: none;
+}
+.proto-dock-zone:hover .proto-dock-reveal, .proto-dock-reveal:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .proto-dock-reveal { transition: none; } }
+
+/* 入力欄の共通の見え方（すべての入力欄に当てる）
+   ・入力できる欄を薄い黄色で塗るのはやめ、白地にする
+   ・カーソルのある欄は濃い黄色にする（既存システムと同じく、どこに入力するかが一目で分かるように）
+   ・プレースホルダー（入力例の薄い文字）は、入力した文字と見分けがつくよう、より薄くする
+   確認メモの入力欄（プロトタイプの仕掛け）は除く */
+input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]):not(:disabled):not([readonly]):not([data-memo-layer] *):not(.finder-bar *):focus,
+textarea:not(:disabled):not([readonly]):not([data-memo-layer] *):focus,
+select:not(:disabled):not([data-memo-layer] *):focus {
+  background-color: #ffe680 !important;
+}
+.finder-bar:focus-within { background-color: #ffe680 !important; }
+input::placeholder, textarea::placeholder { color: #c5cdd4; opacity: 1; }
+[data-memo-layer] input::placeholder, [data-memo-layer] textarea::placeholder { color: #9aa5b1; }
+
+/* 表の画面の見出しの行のボタンは、虫眼鏡などのアイコンボタンと同じ高さ（34px）にそろえる */
+.toolbar-actions [data-screen-print] > button { box-sizing: border-box; height: 34px; padding-top: 0; padding-bottom: 0; }
+
+/* ===== 栄養計算で足したもの ===== */
+/* 確認用の帯：画面上部の中央に固定（設計書 4-4）。隠したときは上端中央にマウスを載せると［確認用の表示］が出る */
+.proto-dock-zone { position: fixed; left: 50%; right: auto; top: 0; bottom: auto; transform: translateX(-50%); width: 360px; height: 46px; z-index: 300; }
+.proto-dock-reveal { left: 50%; right: auto; top: 8px; bottom: auto; transform: translate(-50%, -6px); }
+.proto-dock-zone:hover .proto-dock-reveal, .proto-dock-reveal:focus-visible { transform: translate(-50%, 0); }
+/* 幅1280px未満では、帯をアイコンだけにする */
+@media (max-width: 1279px) { [data-proto-band] .band-label { display: none; } }
+/* 機能から探すのリンク */
+.fn-link:hover { background: var(--accent-soft) !important; color: var(--accent-dark) !important; }
+/* 表の数値 */
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* 自動で入った値を 1.5 秒示す */
+@keyframes autofill { from { color: var(--accent); background: var(--accent-soft); } to { color: inherit; background: transparent; } }
+.autofilled { animation: autofill 1.5s ease-out; }
+/* 日報・カレンダーの表のセル */
+.cell-btn:hover { background: var(--accent-soft) !important; }
+.row-hover:hover > td { background: #f7f9fb; }
+/* 型A：高さが700px未満、または幅が1280px未満のときは縦に流す（設計書 4-3）。表の最低の高さは240px */
+@media (max-height: 699px), (max-width: 1279px) {
+  .page-a { height: auto !important; }
+  .page-a .fill-y { min-height: 240px; }
+}
+.tool-btn:not(:disabled):hover { background: var(--accent-soft) !important; color: var(--accent-dark) !important; border-color: var(--accent-line) !important; }
+/* 表の数値の入力欄 */
+.qty-input { width: 100%; box-sizing: border-box; height: 24px; border: 1px solid transparent; border-radius: 4px; background: #fff; text-align: right; font-variant-numeric: tabular-nums; font-family: inherit; font-size: 13px; padding: 0 4px; color: inherit; }
+.qty-input:hover:not(:disabled) { border-color: #cfd8e0; }
+.qty-input:disabled { background: transparent; color: inherit; }
+.qty-zero { color: #b3bcc5; }
+/* 幅1400px未満では、補いの文字を隠す */
+@media (max-width: 1399px) { .wide-only { display: none !important; } }
+@media (max-width: 1399px) {
+  [data-op-row] span[role=group] > button { padding: 0 6px !important; }
+  [data-op-row] .tool-btn { padding: 0 7px !important; }
+}

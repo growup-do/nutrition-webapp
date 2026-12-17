@@ -1,0 +1,120 @@
+// 確認メモのストア（Firestore コレクション 'protoMemos'・リアルタイム同期）
+// GROW UP ⇄ クライアント間の「この仕様で合っていますか？」を画面上に貼って残すための仕組み。
+// 解決したメモは status='resolved' にして非表示（履歴として残す）。
+
+import type { MemoAction } from './memoAction';
+import { useCallback, useEffect, useState } from 'react';
+import { collection, deleteDoc, doc, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { db } from './firebase';
+import type { MemoAnchor, UiCtx } from './uiContext';
+
+/** 確認メモの種別（設計書 3-2）。会計のメモは type なし。会計側は type のある文書を読み飛ばす */
+export const MEMO_TYPE = 'nutrition-memo';
+
+export type MemoStatus = 'open' | 'resolved';
+
+export interface Memo {
+  id: string;
+  /** どの画面に貼ったか（例 'nut:日報'） */
+  screen: string;
+  /** 横位置：ページ幅に対する % */
+  x: number;
+  /** 縦位置：ページ上端からの px */
+  y: number;
+  text: string;
+  author: string;
+  reply: string;
+  status: MemoStatus;
+  createdAt: number;
+  resolvedAt: number | null;
+  /** 置いたときの画面の状態（開いていたモーダル・タブ・パネル）。無い古いメモは常に表示する */
+  ctx?: UiCtx;
+  /** その状態に至る操作の列（一覧から選んだときに再生する） */
+  path?: string[];
+  /** モーダル・パネルの中に置いたときの、その要素からの相対位置 */
+  anchor?: MemoAnchor;
+  /** メモに出すボタン（押すと画面に合図を送る。memoAction.ts） */
+  action?: MemoAction;
+}
+
+const uid = () => (crypto?.randomUUID?.() ?? 'm-' + Math.random().toString(36).slice(2) + Date.now().toString(36));
+
+function fbErr(e: unknown): string {
+  const code = (e as { code?: string })?.code ?? '';
+  if (code.includes('permission-denied')) return 'メモの保存が拒否されました（Firestore ルール）。';
+  if (code.includes('unavailable') || code.includes('network')) return '通信に失敗しました。ネットワークをご確認ください。';
+  return 'メモの保存でエラー: ' + ((e as Error)?.message ?? String(e));
+}
+
+export function useMemos() {
+  const [memos, setMemos] = useState<Memo[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const unsub = onSnapshot(
+      // 栄養計算のメモだけを購読する（全件を読んでから捨てない）
+      query(collection(db, 'protoMemos'), where('type', '==', MEMO_TYPE)),
+      (snap) => {
+        const list = snap.docs.map((d) => {
+          const r = d.data() as Partial<Memo>;
+          return {
+            id: d.id,
+            screen: r.screen ?? '',
+            x: r.x ?? 50,
+            y: r.y ?? 200,
+            text: r.text ?? '',
+            author: r.author ?? '',
+            reply: r.reply ?? '',
+            status: (r.status ?? 'open') as MemoStatus,
+            createdAt: r.createdAt ?? 0,
+            resolvedAt: r.resolvedAt ?? null,
+            ctx: r.ctx,
+            path: r.path,
+            anchor: r.anchor,
+            action: r.action,
+          };
+        });
+        list.sort((a, b) => a.createdAt - b.createdAt);
+        setMemos(list);
+        setLoaded(true);
+        setError('');
+      },
+      (err) => {
+        setError(fbErr(err));
+        setLoaded(true);
+      },
+    );
+    return unsub;
+  }, []);
+
+  const add = useCallback(async (m: Pick<Memo, 'screen' | 'x' | 'y' | 'text' | 'author'> & Partial<Pick<Memo, 'ctx' | 'path' | 'anchor'>>) => {
+    const id = uid();
+    try {
+      // Firestore は undefined を受け付けないので、値のない項目は除く
+      const body = Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined));
+      await setDoc(doc(db, 'protoMemos', id), { ...body, type: MEMO_TYPE, reply: '', status: 'open', createdAt: Date.now(), resolvedAt: null });
+    } catch (e) {
+      setError(fbErr(e));
+    }
+    return id;
+  }, []);
+
+  const update = useCallback(async (id: string, patch: Partial<Omit<Memo, 'id'>>) => {
+    try {
+      await updateDoc(doc(db, 'protoMemos', id), patch);
+    } catch (e) {
+      setError(fbErr(e));
+    }
+  }, []);
+
+  const remove = useCallback(async (id: string) => {
+    try {
+      await deleteDoc(doc(db, 'protoMemos', id));
+    } catch (e) {
+      setError(fbErr(e));
+    }
+  }, []);
+
+  return { memos, loaded, error, add, update, remove };
+}

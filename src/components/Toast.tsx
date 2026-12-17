@@ -1,0 +1,40 @@
+// 画面下部の一時メッセージ（プロトタイプで未実装の操作の案内などに使用）
+
+import { useCallback, useRef, useState } from 'react';
+
+export function useToast() {
+  const [msg, setMsg] = useState('');
+  const timer = useRef<number | undefined>(undefined);
+  const show = useCallback((m: string) => {
+    setMsg(m);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setMsg(''), 2400);
+  }, []);
+  return { msg, show };
+}
+
+
+export function ToastView({ msg }: { msg: string }) {
+  if (!msg) return null;
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        left: '50%',
+        bottom: 'calc(84px + var(--bottom-panel-space, 0px))',
+        transform: 'translateX(-50%)',
+        zIndex: 270,
+        background: '#22303c',
+        color: '#fff',
+        padding: '9px 16px',
+        borderRadius: 10,
+        fontSize: 14,
+        fontWeight: 600,
+        boxShadow: '0 8px 24px rgba(0,0,0,.25)',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {msg}
+    </div>
+  );
+}
